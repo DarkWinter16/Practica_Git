@@ -104,15 +104,80 @@ order by id_fabricante desc; -- (Nota importante de examen: si usas DISTINCT, en
 
 /*2. Reto 2 (El podio de los monitores): Muestra el nombre y el precio de los 2 monitores más baratos que tenemos en la tienda (es decir, productos que contengan la palabra 'Monitor' en su nombre).*/
 select nombre, precio
-from productos
-
+from producto
+where nombre like '%Monitor%' order by precio asc limit 2;
 
 
 /*3. Reto 3 (Limpieza de inventario): Muestra todos los datos (*) de los 3 primeros productos de la tabla que NO pertenezcan al fabricante 1 Y cuyo precio sea superior a 150 euros, ordenados alfabéticamente por nombre (de la A a la Z).*/
+SELECT * 
+FROM producto
+where id_fabricante != 1 and precio > 150 
+order by nombre asc limit 3;
 
 
 
 /*4. Reto 4 (Búsqueda compleja de examen): Muestra el nombre (con el alias Articulo) y el precio (con el alias Importe) del producto más caro que sea un 'Portátil' (empiece por esa palabra) O un 'Disco' (empiece por esa palabra), siempre y cuando su precio no sea 755.*/
+SELECT nombre as Articulo, precio as Importe 
+FROM producto
+where (nombre like 'Portatil%' or nombre like 'Disco%') 
+and precio != 755 
+order by precio desc 
+limit 1;
+
+
+
+
+
+
+-- Retos Nivel "Jefe Final" (Solo con SELECT, DISTINCT, WHERE, AND, OR, !=, LIKE, BETWEEN, ORDER BY, LIMIT)
+
+/*1. Reto 1 (El segundo más caro): Queremos saber el nombre y el precio únicamente del segundo producto más caro de toda la tienda (no el primero, sino el que ocupa el puesto número 2 en precio). (Pista mental: piensa cómo funciona LIMIT cuando le pasas dos números separados por coma, como LIMIT salto, cantidad, o cómo puedes sacar los 2 primeros).
+	• Nota de profesor: Como aún no te he enseñado LIMIT offset, count (regla 4: nunca poner algo sin enseñarlo antes), te lo enseño en un segundo aquí mismo antes de que lo hagas:
+		• Saltar filas con LIMIT (Paginación) -> LIMIT X, Y + Limit Offset (Límite con desplazamiento): Salta las primeras X filas y te muestra las siguientes Y filas. Por ejemplo, LIMIT 1, 1 salta el 1º y te da solo el 2º.*/
+select nombre, precio
+from producto
+order by precio desc 
+limit 1, 1;
+
+
+
+
+
+/*2. Reto 2 (Filtro cruzado de marcas y rangos): Muestra todos los datos (*) de los productos que cumplan una de estas dos condiciones:
+	• O bien pertenecen al fabricante 1 o al fabricante 2, y además cuestan más de 200 euros.
+	• O bien son un producto que contiene la palabra 'USB' en cualquier parte de su nombre y su precio está entre 10 y 100 euros.
+Ordena el resultado final por id_fabricante de muniversidadenor a mayor, y si empata el fabricante, por precio de mayor a menor. (Sí, puedes poner dos columnas separadas por coma en ORDER BY: ORDER BY col1 ASC, col2 DESC).*/
+select *
+FROM producto
+where ((id_fabricante = 1 or id_fabricante = 2) and precio > 200) 
+or (nombre like '%USB%' and precio between 10 and 100)
+order by id_fabricante asc, precio desc;
+
+
+
+
+/*3. Reto 3 (Catálogo limpio de gama media-alta): Queremos obtener una lista de códigos de fabricante (id_fabricante) sin repetir, de aquellos fabricantes que tengan productos cuyo precio esté entre 150 y 700 euros, pero excluyendo cualquier producto cuyo nombre empiece por 'Monitor' Y excluyendo también al fabricante número 6. Ordénalos de menor a mayor.*/
+SELECT distinct id_fabricante
+FROM producto
+where id_fabricante between 150 and 700 or (nombre != 'Monitor' 
+and id_fabricante != 6)
+order by id_fabricante asc;
+
+
+
+
+/*4. Reto 4 (El podio de los accesorios baratos): Muestra el nombre (con alias Producto_Top) y el precio (con alias Precio_Oferta) de los 3 productos más baratos de la tienda que NO sean del fabricante 1 NI del fabricante 2, y cuyo precio sea estrictamente mayor que 50 euros y menor o igual a 300 euros.*/
+SELECT nombre AS Producto_Top, precio AS Precio_Oferta
+FROM producto
+WHERE id_fabricante != 1
+  AND id_fabricante != 2
+  AND precio > 50
+  AND precio <= 300
+ORDER BY precio ASC
+LIMIT 3;
+
+
+
 
 
 
@@ -122,3 +187,39 @@ table producto;
 
 select * from fabricante;
 select * from producto;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
