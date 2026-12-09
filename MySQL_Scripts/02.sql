@@ -179,7 +179,42 @@ LIMIT 3;
 
 
 
+/* 1. Repaso 1 (INSERT INTO + SELECT): Inserta un nuevo fabricante llamado 'Corsair' en la tabla fabricante. Comprueba qué id le ha asignado MySQL y, a continuación, inserta en la tabla producto el artículo 'Fuente Alimentación 750W' con precio 89.95 asociado a ese nuevo fabricante. */
+insert into fabricante (nombre) 
+values ('Corsair');
+insert into producto (nombre, precio, id_fabricante)
+values ('Fuente Alimentacion 750W', 89.95, 13);
 
+
+
+/* 2. Repaso 2 (DISTINCT + BETWEEN + NOT LIKE): Muestra los id_fabricante sin repetir que tengan productos con precio entre 50 y 400 euros (ambos incluidos), pero que no empiecen por la palabra 'Disco', ordenados de menor a mayor. */
+SELECT DISTINCT id_fabricante
+FROM producto
+WHERE nombre NOT LIKE 'Disco%' 
+and precio BETWEEN 50 and 400 
+order by id_fabricante asc;
+
+
+
+/* 3. Repaso 3 (AND / OR con paréntesis + ORDER BY múltiple): Muestra el nombre (alias Producto) y el precio (alias Precio_Euros) de los productos que:
+	• O bien son del fabricante 1 y cuestan menos de 200 euros.
+	• O bien contienen la palabra 'SSD' o 'RAM' en cualquier parte de su nombre.
+Ordénalos por precio de mayor a menor, y en caso de empate, por nombre de la A a la Z. */
+SELECT nombre as Producto, precio as Precio_Euros
+FROM producto
+WHERE (id_fabricante = 1 
+AND precio < 200 )
+or nombre LIKE '%SSD%' or (nombre LIKE '%RAM%')
+order by precio desc, nombre asc;
+
+
+
+
+/* 4. Repaso 4 (LIMIT con desplazamiento): Muestra el nombre y el precio del tercer producto más barato de toda la tabla producto. (Recuerda: LIMIT salto, cantidad). */
+SELECT nombre, precio 
+FROM producto
+order by precio asc 
+LIMIT 2, 1;
 
 
 table fabricante;
