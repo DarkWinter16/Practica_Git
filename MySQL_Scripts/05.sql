@@ -292,6 +292,228 @@ order by AmplitudGNP desc;
 
 
 
+-- ¿Cómo se lee esto línea por línea?
+/* 1. SELECT p.nombre, f.nombre: "Tráeme la columna nombre de la tabla p y la columna nombre de la tabla f" (Como ambas tablas tienen una columna llamada nombre, estamos obligados a poner p. y f. delante para que MySQL sepa a cuál nos referimos).
+2. FROM producto p: "Empieza mirando la tabla producto, a la que a partir de ahora llamaremos p" (Esta es tu tabla izquierda).
+3. INNER JOIN fabricante f: "Únela solo con las filas que tengan pareja en la tabla fabricante, a la que llamaremos f" (Esta es tu tabla derecha).
+4. ON p.id_fabricante = f.id: "La condición para emparejarlas es que el número en id_fabricante (de producto) sea igual al número en id (de fabricante)". */
+
+SELECT p.nombre, f.nombre
+FROM producto p
+INNER JOIN fabricante f ON p.id_fabricante = f.id;
+
+
+
+USE tienda;
+
+-- EJEMPLO 1: INNER JOIN (Solo muestra los que tienen pareja en ambos lados)
+-- Lectura: Muestra productos y fabricantes que estén emparejados.
+SELECT p.nombre AS producto, p.precio, f.nombre AS fabricante
+FROM producto p
+INNER JOIN fabricante f ON p.id_fabricante = f.id;
+
+
+-- EJEMPLO 2: LEFT JOIN (Manda la tabla de la izquierda: producto)
+-- Lectura: Muestra TODOS los productos, aunque alguno no tuviera fabricante asignado.
+SELECT p.nombre AS producto, f.nombre AS fabricante
+FROM producto p
+LEFT JOIN fabricante f ON p.id_fabricante = f.id;
+
+
+-- EJEMPLO 3: RIGHT JOIN (Manda la tabla de la derecha: fabricante)
+-- Lectura: Muestra TODOS los fabricantes, incluso aquellos que NO tienen ningún producto en la tienda (saldrá NULL en producto).
+SELECT p.nombre AS producto, f.nombre AS fabricante
+FROM producto p
+RIGHT JOIN fabricante f ON p.id_fabricante = f.id;
+
+
+-- EJEMPLO 4: Truco clásico de examen con LEFT/RIGHT JOIN + IS NULL
+-- Lectura: Muestra SOLO los fabricantes que no tienen ningún producto registrado.
+SELECT f.nombre AS fabricante_sin_productos
+FROM fabricante f
+LEFT JOIN producto p ON f.id = p.id_fabricante
+WHERE p.id IS NULL;
+
+
+
+FROM  tabla_A   LEFT JOIN   tabla_B
+     (IZQUIERDA)           (DERECHA)
+
+table producto;
+table fabricante;
+
+
+
+
+/* 1. Ejercicio 1: Muestra una lista con el nombre de cada producto, su precio y el nombre del fabricante que lo produce 
+(usando alias de tabla p para producto y f para fabricante). */
+select p.nombre as Producto, p.precio, f.nombre as Fabricante
+from producto p 
+inner join fabricante f on p.id_fabricante = f.id;
+
+
+
+/* 2. Ejercicio 2: Obtén el nombre del producto y su precio, pero únicamente de aquellos productos cuyo fabricante sea 
+'Lenovo' o 'Asus'. */
+select p.nombre , p.precio, f.nombre
+from producto p 
+inner join fabricante f on p.id_fabricante = f.id
+where f.nombre like '%Lenovo%'
+or f.nombre like '%Asus%';
+
+
+
+/* 3. Ejercicio 3: Lista el nombre del producto (con alias de columna Producto), el precio (Precio) y el nombre del fabricante 
+(Fabricante), ordenados alfabéticamente por el fabricante de la A a la Z, y en caso de empate, por el precio de mayor a menor. */
+select p.nombre as Producto, p.precio as Precio, f.nombre as Fabricante
+from producto p
+inner join fabricante f on p.id_fabricante = f.id
+order by Fabricante asc, Precio desc;
+
+
+
+
+
+
+-- Etapa 1: Fácil (Base de datos tienda — 2 tablas y filtros)
+
+/* 1. Ejercicio 1.1: Muestra el nombre del producto, su precio y el nombre del fabricante de todos los productos que cuesten entre 100 € y 500 € (ambos inclusive), ordenados por precio de menor a mayor. */
+use tienda;
+select p.nombre as Nombre_Producto, p.precio as Precio_Producto, f.nombre as Nombre_Fabricante
+from producto p
+inner join fabricante f on p.id_fabricante = f.id 
+where p.precio between 100 and 500
+order by p.precio asc;
+
+
+/* 2. Ejercicio 1.2: Lista el nombre de todos los productos (sin repetir nombres si los hubiera) cuya marca contenga la letra 'o' en cualquier posición y cuyo precio sea mayor o igual a 150 €. */
+select distinct p.nombre as Nombre_Producto, f.nombre as Nombre_Marca_Fabricante
+from producto p
+inner join fabricante f on p.id_fabricante = f.id 
+where f.nombre like '%o%'
+and p.precio >= 150; 
+
+
+
+
+-- Etapa 2: Media (Base de datos tienda — INNER JOIN + Agrupaciones)
+
+/* 3. Ejercicio 2.1: Calcula cuántos productos tiene cada fabricante (solo de los fabricantes que sí tienen productos en la tienda). Muestra el nombre del fabricante y la cantidad total de productos con el alias Cantidad, ordenados de mayor a menor cantidad. */
+select f.nombre as Nombre_Fabricante, count(*) as Cantidad
+from producto p 
+inner join fabricante f on p.id_fabricante = f.id 
+group by f.id, f.nombre 
+order by Cantidad desc; 
+
+
+
+/* 4. Ejercicio 2.2: Muestra el nombre del fabricante, el precio más caro (Precio_Maximo) y el precio medio (Precio_Medio) de sus productos, únicamente para aquellos fabricantes cuyo precio medio supere los 300 €. */
+select f.nombre as Nombre_Fabricante, max(p.precio) as Precio_Maximo, avg(p.precio) as Precio_Medio  
+from producto p
+inner join fabricante f on p.id_fabricante = f.id 
+group by f.id, f.nombre 
+having avg(p.precio) > 300;
+
+
+table fabricante;
+
+
+
+-- Etapa 3: Difícil (Base de datos world — Unión de 3 tablas)
+-- (Cambia a USE world; en tu script. Si no recuerdas las columnas exactas de city, country y countrylanguage, usa DESCRIBE antes de empezar).
+
+/* 5. Ejercicio 3.1: Muestra el nombre de la ciudad, el nombre del país al que pertenece y los idiomas oficiales (IsOfficial = 'T') que se hablan en ese país, únicamente para ciudades de 'Spain' con más de 500.000 habitantes. */
+use world;
+
+table city;
+table country;
+table countrylanguage;
+
+describe city; 
+/* ID  
+ Name
+ CountryCode
+ District
+ Population */
+
+describe country; 
+/* Code
+Name
+Continent
+Region
+SurfaceArea
+IndepYear
+Population
+LifeExpectancy
+GNP
+GNPOld
+LocalName
+GovernmentForm
+HeadOfState
+Capital
+Code2 */
+
+describe countrylanguage;
+ /* CountryCode
+Language
+IsOfficial
+Percentage */
+
+
+SELECT ci.Name AS Nombre_Ciudad, co.Name AS Nombre_Pais, cl.Language AS Idiomas_Oficiales
+FROM city ci
+INNER JOIN country co ON ci.CountryCode = co.Code
+INNER JOIN countrylanguage cl ON co.Code = cl.CountryCode
+WHERE co.Name = 'Spain'
+  AND ci.Population > 500000
+  AND cl.IsOfficial = 'T';
+
+
+
+
+/* 6. Ejercicio 3.2: Obtén una lista sin duplicados con el nombre del continente, el nombre del país y la población de su ciudad capital (country.Capital = city.ID), filtrando solo los países de Europa ('Europe') donde se hable 'English' (sea oficial o no). */
+SELECT DISTINCT co.Continent AS Nombre_Continente,
+                co.Name AS Nombre_Pais,
+                ci.Population AS Poblacion_Capital
+FROM country co
+INNER JOIN city ci ON co.Capital = ci.ID
+INNER JOIN countrylanguage cl ON co.Code = cl.CountryCode
+WHERE co.Continent = 'Europe'
+  AND cl.Language = 'English';
+
+
+
+-- Etapa 4: Ultradifícil (Base de datos world — Reto final de examen)
+
+/* 7. Ejercicio 4.1: Muestra los 5 países del continente asiático ('Asia') que tienen más población urbana sumando todas sus ciudades registradas en la tabla city, siempre y cuando en ese país se hable al menos 3 idiomas distintos (oficiales o no). Muestra el nombre del país (Pais), el total de idiomas que se hablan (Total_Idiomas) y la suma de habitantes de sus ciudades (Poblacion_Urbana), ordenados por población urbana de mayor a menor. */
+SELECT co.Name AS Pais,
+       COUNT(DISTINCT cl.Language) AS Total_Idiomas,
+       SUM(DISTINCT ci.Population) AS Poblacion_Urbana
+FROM country co
+INNER JOIN city ci ON co.Code = ci.CountryCode
+INNER JOIN countrylanguage cl ON co.Code = cl.CountryCode
+WHERE co.Continent = 'Asia'
+GROUP BY co.Code, co.Name
+HAVING COUNT(DISTINCT cl.Language) >= 3
+ORDER BY Poblacion_Urbana DESC
+LIMIT 5;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
